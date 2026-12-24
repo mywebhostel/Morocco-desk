@@ -60,10 +60,13 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Whisper-subtle Moroccan geometric khatam/diamond hairline frieze under the masthead */
+/* Authentic seamless Moroccan zellige (khatam star & diamond tessellation) frieze under the menu */
 .zellige-rule {
-  height: 8px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8' viewBox='0 0 24 8'%3E%3Cpath d='M0 4h8l4-3.5L16 4h8' fill='none' stroke='%23A8442C' stroke-opacity='0.34' stroke-width='0.9'/%3E%3Cpath d='M8 4l4 3.5L16 4' fill='none' stroke='%23163A63' stroke-opacity='0.32' stroke-width='0.9'/%3E%3Ccircle cx='12' cy='4' r='0.9' fill='%23A8442C' fill-opacity='0.5'/%3E%3C/svg%3E");
+  height: 22px;
+  background-color: #F5F2EC;
+  border-top: 1px solid #E2DDD5;
+  border-bottom: 1px solid #121212;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='22' viewBox='0 0 44 22'%3E%3Crect width='44' height='22' fill='%23F5F2EC'/%3E%3C!-- Interlocking diamond tessellation (mortar lines) --%3E%3Cpolygon points='22,1 32,11 22,21 12,11' fill='%23163A63' fill-opacity='0.88' stroke='%23FDFCFA' stroke-width='1.1'/%3E%3Cpolygon points='22,5.5 27.5,11 22,16.5 16.5,11' fill='%23FDFCFA'/%3E%3Cpolygon points='22,7.2 25.8,11 22,14.8 18.2,11' fill='%23A8442C' fill-opacity='0.92'/%3E%3C!-- Side half-stars connecting seamlessly across tiles --%3E%3Cpolygon points='0,1 10,11 0,21' fill='%231E563A' fill-opacity='0.84' stroke='%23FDFCFA' stroke-width='1.1'/%3E%3Cpolygon points='0,5.5 5.5,11 0,16.5' fill='%23FDFCFA'/%3E%3Cpolygon points='0,7.5 3.5,11 0,14.5' fill='%23163A63' fill-opacity='0.9'/%3E%3Cpolygon points='44,1 34,11 44,21' fill='%231E563A' fill-opacity='0.84' stroke='%23FDFCFA' stroke-width='1.1'/%3E%3Cpolygon points='44,5.5 38.5,11 44,16.5' fill='%23FDFCFA'/%3E%3Cpolygon points='44,7.5 40.5,11 44,14.5' fill='%23163A63' fill-opacity='0.9'/%3E%3C!-- Upper & lower terracotta chevron triangles filling mortar gaps --%3E%3Cpolygon points='1,1 21,1 11,10.5' fill='%23A8442C' fill-opacity='0.78' stroke='%23FDFCFA' stroke-width='1.1'/%3E%3Cpolygon points='23,1 43,1 33,10.5' fill='%23A8442C' fill-opacity='0.78' stroke='%23FDFCFA' stroke-width='1.1'/%3E%3Cpolygon points='1,21 21,21 11,11.5' fill='%23A8442C' fill-opacity='0.78' stroke='%23FDFCFA' stroke-width='1.1'/%3E%3Cpolygon points='23,21 43,21 33,11.5' fill='%23A8442C' fill-opacity='0.78' stroke='%23FDFCFA' stroke-width='1.1'/%3E%3C!-- Inner cream accents on triangles --%3E%3Cpolygon points='7.5,1 14.5,1 11,5' fill='%23FDFCFA'/%3E%3Cpolygon points='29.5,1 36.5,1 33,5' fill='%23FDFCFA'/%3E%3Cpolygon points='7.5,21 14.5,21 11,17' fill='%23FDFCFA'/%3E%3Cpolygon points='29.5,21 36.5,21 33,17' fill='%23FDFCFA'/%3E%3C!-- Center cobalt dots on outer diamonds --%3E%3Ccircle cx='11' cy='11' r='1.7' fill='%23163A63' stroke='%23FDFCFA' stroke-width='0.9'/%3E%3Ccircle cx='33' cy='11' r='1.7' fill='%23163A63' stroke='%23FDFCFA' stroke-width='0.9'/%3E%3C/svg%3E");
   background-repeat: repeat-x;
   background-position: center;
 }
@@ -87,3 +90,12 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+

@@ -152,6 +152,7 @@ export function parseRssFeed(xml: string, defaultPublisher = ''): RssArticle[] {
 
     const rawDate =
       getTagContent(block, 'pubDate') ||
+      getTagContent(block, 'dc:date') ||
       getTagContent(block, 'published') ||
       getTagContent(block, 'updated');
 

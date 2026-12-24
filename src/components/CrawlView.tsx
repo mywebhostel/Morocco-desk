@@ -1,35 +1,54 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AlertCircle, ExternalLink, Globe, Link2, Loader2, ShieldCheck } from 'lucide-react';
 import { NICHE_PRESETS } from '../data/seedData';
+import { ALL_NEWS_CATEGORIES } from '../utils/navigation';
 import { isSafeHttpUrl, validateExternalFetchUrl } from '../utils/verification';
 import type { NewsCategory, StoryItem, TrustedSource } from '../types/news';
 
 interface CrawlViewProps {
   trustedSources: TrustedSource[];
   onAddStories: (newStories: StoryItem[], openStoryId?: string) => void;
+  initialQuery?: string;
+  initialCategory?: NewsCategory;
 }
 
 type CrawlMode = 'search' | 'url';
+type CrawlScope = 'all' | 'morocco' | 'international';
 
-const CATEGORIES: NewsCategory[] = [
-  'Casablanca & Heritage',
-  'Tech & AI',
-  'Football & 2030',
-  'Morocco Brief',
-  'Business & E-Commerce',
-];
+const CATEGORIES: NewsCategory[] = ALL_NEWS_CATEGORIES;
 
-export function CrawlView({ trustedSources, onAddStories }: CrawlViewProps) {
+export function CrawlView({
+  trustedSources,
+  onAddStories,
+  initialQuery,
+  initialCategory,
+}: CrawlViewProps) {
   const [mode, setMode] = useState<CrawlMode>('search');
-  const [query, setQuery] = useState(NICHE_PRESETS[0].query);
-  const [category, setCategory] = useState<NewsCategory>('Casablanca & Heritage');
+  const [scope, setScope] = useState<CrawlScope>('all');
+  const [query, setQuery] = useState(initialQuery || NICHE_PRESETS[0].query);
+  const [category, setCategory] = useState<NewsCategory>(initialCategory || 'Casablanca & Heritage');
   const [articleUrl, setArticleUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [results, setResults] = useState<StoryItem[]>([]);
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
 
-  const enabledDomains = trustedSources.filter((s) => s.enabled).map((s) => s.domain);
+  useEffect(() => {
+    if (initialQuery) setQuery(initialQuery);
+    if (initialCategory) {
+      setCategory(initialCategory);
+      if (initialCategory === 'World') setScope('international');
+    }
+  }, [initialQuery, initialCategory]);
+
+  const enabledSources = trustedSources.filter((s) => s.enabled);
+  const enabledDomains = enabledSources
+    .filter((s) => {
+      if (scope === 'all') return true;
+      const srcScope = s.scope ?? (s.domain.endsWith('.ma') ? 'morocco' : 'international');
+      return srcScope === scope;
+    })
+    .map((s) => s.domain);
 
   const handleSearchCrawl = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,6 +67,7 @@ export function CrawlView({ trustedSources, onAddStories }: CrawlViewProps) {
         body: JSON.stringify({
           query: query.trim(),
           category,
+          scope,
           preferredDomains: enabledDomains,
         }),
       });
@@ -162,6 +182,35 @@ export function CrawlView({ trustedSources, onAddStories }: CrawlViewProps) {
         {mode === 'search' ? (
           <form onSubmit={handleSearchCrawl} className="space-y-5">
             <div className="space-y-2">
+              <span className="block text-xs font-medium text-[#524E48]">Newspaper Scope</span>
+              <div className="inline-flex flex-wrap gap-1 p-1 bg-[#F5F2EC] border border-[#E2DDD5]">
+                {(
+                  [
+                    { id: 'all', label: 'All (Moroccan + International)' },
+                    { id: 'morocco', label: 'Moroccan' },
+                    { id: 'international', label: 'International' },
+                  ] as Array<{ id: CrawlScope; label: string }>
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      setScope(opt.id);
+                      setError(null);
+                    }}
+                    className={`px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap min-h-[34px] ${
+                      scope === opt.id
+                        ? 'bg-white text-[#121212] font-semibold'
+                        : 'text-[#524E48] hover:text-[#121212]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2">
               <span className="block text-xs font-medium text-[#524E48]">Quick Niche Presets</span>
               <div className="flex flex-wrap gap-2">
                 {NICHE_PRESETS.map((preset) => (
@@ -171,12 +220,13 @@ export function CrawlView({ trustedSources, onAddStories }: CrawlViewProps) {
                     onClick={() => {
                       setQuery(preset.query);
                       setCategory(preset.category);
+                      if (preset.category === 'World') setScope('international');
                       setError(null);
                     }}
-                    className={`px-3 py-1.5 text-xs border rounded-md transition-colors cursor-pointer whitespace-nowrap min-h-[34px] ${
+                    className={`px-3 py-1.5 text-xs border transition-colors cursor-pointer whitespace-nowrap min-h-[34px] ${
                       category === preset.category && query === preset.query
-                        ? 'border-[#1D3E6E] text-[#1D3E6E] bg-[#1D3E6E]/5 font-medium'
-                        : 'border-[#E4DED4] text-[#524E48] hover:border-[#CFC7BA] hover:text-[#1A1918]'
+                        ? 'border-[#163A63] text-[#163A63] bg-[#163A63]/5 font-semibold'
+                        : 'border-[#E2DDD5] text-[#524E48] hover:border-[#C9C1B4] hover:text-[#121212]'
                     }`}
                   >
                     {preset.label}

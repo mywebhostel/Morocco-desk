@@ -19,6 +19,7 @@ import {
   parseRssFeed,
   type RssArticle,
 } from '../../src/utils/rss';
+import { ALL_NEWS_CATEGORIES } from '../../src/utils/navigation';
 import type {
   ContentLanguage,
   NewsCategory,
@@ -27,13 +28,7 @@ import type {
 
 export const newsRouter = express.Router();
 
-const ALLOWED_CATEGORIES: NewsCategory[] = [
-  'Casablanca & Heritage',
-  'Tech & AI',
-  'Football & 2030',
-  'Morocco Brief',
-  'Business & E-Commerce',
-];
+const ALLOWED_CATEGORIES: NewsCategory[] = ALL_NEWS_CATEGORIES;
 
 const ALLOWED_LANGUAGES: ContentLanguage[] = ['darija', 'french', 'english'];
 
@@ -43,8 +38,23 @@ const MOROCCO_RSS_FEEDS: Array<{ url: string; publisher: string }> = [
   { url: 'https://www.hespress.com/feed', publisher: 'Hespress' },
 ];
 
+const INTERNATIONAL_RSS_FEEDS: Array<{ url: string; publisher: string }> = [
+  { url: 'https://rss.nytimes.com/services/xml/rss/nyt/World.xml', publisher: 'The New York Times' },
+  { url: 'https://feeds.bbci.co.uk/news/world/rss.xml', publisher: 'BBC News' },
+  { url: 'https://www.lemonde.fr/rss/une.xml', publisher: 'Le Monde' },
+  { url: 'https://www.france24.com/fr/rss', publisher: 'France 24' },
+  { url: 'https://www.france24.com/en/rss', publisher: 'France 24' },
+  { url: 'https://www.france24.com/ar/rss', publisher: 'France 24 AR' },
+  { url: 'https://www.aljazeera.com/xml/rss/all.xml', publisher: 'Al Jazeera' },
+  { url: 'https://www.aljazeera.net/aljazeerarss/a7c186be-1baa-4bd4-9d80-a84db769f779/73d0e1b4-532f-45ef-b135-bfdff8b8cab9', publisher: 'Al Jazeera AR' },
+  { url: 'https://feeds.elpais.com/mrss-s/pages/ep/site/english.elpais.com/portada', publisher: 'El País' },
+  { url: 'https://rss.dw.com/rdf/rss-en-world', publisher: 'Deutsche Welle' },
+  { url: 'https://www.africanews.com/feed/', publisher: 'Africanews' },
+  { url: 'https://feeds.bbci.co.uk/arabic/rss.xml', publisher: 'BBC Arabic' },
+];
+
 const FETCH_HEADERS = {
-  'User-Agent': 'Mozilla/5.0 (compatible; CasaDeskNewsroom/1.0)',
+  'User-Agent': 'Mozilla/5.0 (compatible; MoroccanCompassNewsroom/1.0)',
   Accept: 'application/rss+xml, application/xml, text/xml, text/html;q=0.9, */*;q=0.8',
 };
 
@@ -101,16 +111,23 @@ async function fetchTextWithTimeout(
   throw new Error('Too many redirects.');
 }
 
-async function searchGoogleNewsRss(query: string, lang: 'fr' | 'en' | 'ar' = 'fr'): Promise<RssArticle[]> {
-  const ceid = `MA:${lang}`;
-  const url = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=${lang}&gl=MA&ceid=${encodeURIComponent(ceid)}`;
+async function searchGoogleNewsRss(
+  query: string,
+  lang: 'fr' | 'en' | 'ar' = 'fr',
+  region = 'MA'
+): Promise<RssArticle[]> {
+  const ceid = `${region}:${lang}`;
+  const url = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=${lang}&gl=${region}&ceid=${encodeURIComponent(ceid)}`;
   const xml = await fetchTextWithTimeout(url, 6000);
   return parseRssFeed(xml);
 }
 
-async function fetchMoroccanDirectFeeds(): Promise<RssArticle[]> {
+async function fetchFeedsBatch(
+  feeds: Array<{ url: string; publisher: string }>,
+  limitPerFeed = 12
+): Promise<RssArticle[]> {
   const settled = await Promise.allSettled(
-    MOROCCO_RSS_FEEDS.map(async (feed) => {
+    feeds.map(async (feed) => {
       const xml = await fetchTextWithTimeout(feed.url, 4500);
       return parseRssFeed(xml, feed.publisher);
     })
@@ -119,27 +136,39 @@ async function fetchMoroccanDirectFeeds(): Promise<RssArticle[]> {
   const items: RssArticle[] = [];
   for (const res of settled) {
     if (res.status === 'fulfilled') {
-      items.push(...res.value.slice(0, 12));
+      items.push(...res.value.slice(0, limitPerFeed));
     }
   }
   return items;
 }
 
+async function fetchMoroccanDirectFeeds(): Promise<RssArticle[]> {
+  return fetchFeedsBatch(MOROCCO_RSS_FEEDS, 12);
+}
+
+async function fetchInternationalDirectFeeds(): Promise<RssArticle[]> {
+  return fetchFeedsBatch(INTERNATIONAL_RSS_FEEDS, 10);
+}
+
 /**
  * POST /api/news/crawl
- * Crawls real, live news from Google News RSS (Morocco edition) and direct Moroccan RSS feeds.
- * Zero AI quota required.
+ * Crawls real, live news from Moroccan and international newspaper RSS feeds
+ * plus Google News RSS editions. Zero AI quota required.
  */
 newsRouter.post('/crawl', async (req, res) => {
   try {
     const query = sanitizeText(req.body?.query, 240);
     const category = sanitizeCategory(req.body?.category);
+    const rawScope = sanitizeText(req.body?.scope, 20).toLowerCase();
+    const scope: 'all' | 'morocco' | 'international' =
+      rawScope === 'morocco' || rawScope === 'international' ? rawScope : 'all';
+
     const preferredDomains: string[] = Array.isArray(req.body?.preferredDomains)
       ? req.body.preferredDomains
           .filter((d: unknown): d is string => typeof d === 'string' && d.trim().length > 2)
           .map((d: string) => normalizeDomain(d))
           .filter(Boolean)
-          .slice(0, 12)
+          .slice(0, 20)
       : [];
 
     if (!query) {
@@ -147,26 +176,58 @@ newsRouter.post('/crawl', async (req, res) => {
       return;
     }
 
-    const [frResults, enResults, directResults] = await Promise.allSettled([
-      searchGoogleNewsRss(query, 'fr'),
-      searchGoogleNewsRss(query, 'en'),
-      fetchMoroccanDirectFeeds(),
-    ]);
+    const includeMorocco = scope === 'all' || scope === 'morocco';
+    const includeInternational = scope === 'all' || scope === 'international';
 
-    const pool: RssArticle[] = [];
-    if (frResults.status === 'fulfilled') pool.push(...frResults.value);
-    if (enResults.status === 'fulfilled') pool.push(...enResults.value.slice(0, 10));
-
-    // Match direct Moroccan feed items by query keywords when relevant
-    if (directResults.status === 'fulfilled') {
-      const queryKeywords = new Set(extractKeywords(query));
-      const matchedDirect = directResults.value.filter((item) => {
-        if (queryKeywords.size === 0) return true;
-        const itemWords = extractKeywords(`${item.title} ${item.summary}`);
-        return itemWords.some((w) => queryKeywords.has(w));
-      });
-      pool.push(...matchedDirect.slice(0, 6));
+    const tasks: Array<Promise<RssArticle[]>> = [];
+    if (includeMorocco) {
+      tasks.push(searchGoogleNewsRss(query, 'fr', 'MA'));
+      tasks.push(searchGoogleNewsRss(query, 'en', 'MA'));
+      tasks.push(fetchMoroccanDirectFeeds());
     }
+    if (includeInternational) {
+      tasks.push(searchGoogleNewsRss(query, 'en', 'US'));
+      tasks.push(fetchInternationalDirectFeeds());
+    }
+
+    const settled = await Promise.allSettled(tasks);
+    const pool: RssArticle[] = [];
+    const directPool: RssArticle[] = [];
+
+    let cursor = 0;
+    if (includeMorocco) {
+      const fr = settled[cursor++];
+      const en = settled[cursor++];
+      const directMa = settled[cursor++];
+      if (fr.status === 'fulfilled') pool.push(...fr.value.slice(0, 10));
+      if (en.status === 'fulfilled') pool.push(...en.value.slice(0, 8));
+      if (directMa.status === 'fulfilled') directPool.push(...directMa.value);
+    }
+    if (includeInternational) {
+      const intlGoogle = settled[cursor++];
+      const directIntl = settled[cursor++];
+      if (intlGoogle.status === 'fulfilled') pool.push(...intlGoogle.value.slice(0, 10));
+      if (directIntl.status === 'fulfilled') directPool.push(...directIntl.value);
+    }
+
+    // Match direct Moroccan and international newspaper feeds by query keywords (or keep top headlines for broad World queries)
+    const queryKeywords = new Set(extractKeywords(query));
+    const isBroadWorldQuery =
+      scope === 'international' &&
+      /\b(world|international|global|headlines|diplomacy|africa|europe)\b/i.test(query);
+
+    const scoredDirect = directPool
+      .map((item) => {
+        const itemWords = extractKeywords(`${item.title} ${item.summary}`);
+        const matches = itemWords.filter((w) => queryKeywords.has(w)).length;
+        return { item, matches };
+      })
+      .filter(({ matches }) => (queryKeywords.size === 0 || isBroadWorldQuery ? true : matches > 0))
+      .sort((a, b) => b.matches - a.matches || b.item.publishedAt.localeCompare(a.item.publishedAt));
+
+    // When strictly browsing international newspapers, prioritize direct international outlets first
+    const directTake = scope === 'international' ? scoredDirect.slice(0, 16) : scoredDirect.slice(0, 10);
+    pool.push(...directTake.map((d) => d.item));
 
     // Prioritize trusted domains configured by the user and deduplicate by title
     const seenTitles = new Set<string>();
@@ -179,14 +240,18 @@ newsRouter.post('/crawl', async (req, res) => {
     });
 
     unique.sort((a, b) => {
-      const aPreferred = preferredSet.has(normalizeDomain(a.sourceUrl)) || preferredDomains.some((d) => a.publisher.toLowerCase().includes(d.split('.')[0]));
-      const bPreferred = preferredSet.has(normalizeDomain(b.sourceUrl)) || preferredDomains.some((d) => b.publisher.toLowerCase().includes(d.split('.')[0]));
+      const aPreferred =
+        preferredSet.has(normalizeDomain(a.sourceUrl)) ||
+        preferredDomains.some((d) => a.publisher.toLowerCase().includes(d.split('.')[0]));
+      const bPreferred =
+        preferredSet.has(normalizeDomain(b.sourceUrl)) ||
+        preferredDomains.some((d) => b.publisher.toLowerCase().includes(d.split('.')[0]));
       if (aPreferred !== bPreferred) return aPreferred ? -1 : 1;
       return b.publishedAt.localeCompare(a.publishedAt);
     });
 
     const nowIso = new Date().toISOString();
-    const stories: StoryItem[] = unique.slice(0, 8).map((item, i) => ({
+    const stories: StoryItem[] = unique.slice(0, 12).map((item, i) => ({
       id: `crawl-${Date.now()}-${i}`,
       title: item.title,
       summary: item.summary,
@@ -292,16 +357,18 @@ newsRouter.post('/verify', async (req, res) => {
     const keywords = extractKeywords(title).slice(0, 6);
     const searchQuery = keywords.length >= 2 ? keywords.join(' ') : title.slice(0, 80);
 
-    const [frResults, enResults, directResults] = await Promise.allSettled([
-      searchGoogleNewsRss(searchQuery, 'fr'),
-      searchGoogleNewsRss(searchQuery, 'en'),
+    const [frResults, enResults, directResults, intlDirectResults] = await Promise.allSettled([
+      searchGoogleNewsRss(searchQuery, 'fr', 'MA'),
+      searchGoogleNewsRss(searchQuery, 'en', 'US'),
       fetchMoroccanDirectFeeds(),
+      fetchInternationalDirectFeeds(),
     ]);
 
     const candidates: RssArticle[] = [];
     if (frResults.status === 'fulfilled') candidates.push(...frResults.value);
     if (enResults.status === 'fulfilled') candidates.push(...enResults.value);
     if (directResults.status === 'fulfilled') candidates.push(...directResults.value);
+    if (intlDirectResults.status === 'fulfilled') candidates.push(...intlDirectResults.value);
 
     const report = corroborateStoryAcrossArticles(
       { title, summary, publisher, sourceUrl },

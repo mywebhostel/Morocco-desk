@@ -9,7 +9,14 @@ export type NewsCategory =
   | 'Tech & AI'
   | 'Football & 2030'
   | 'Morocco Brief'
-  | 'Business & E-Commerce';
+  | 'Business & E-Commerce'
+  | 'World'
+  | 'Economy & Finance'
+  | 'Politics & Society'
+  | 'Climate & Energy'
+  | 'Culture & Arts'
+  | 'Health & Science'
+  | 'Travel & Diaspora';
 
 export type TrustTier = 'primary' | 'regional' | 'community';
 
@@ -94,6 +101,8 @@ export interface StoryItem {
   isLead?: boolean;
 }
 
+export type SourceScope = 'morocco' | 'international';
+
 export interface TrustedSource {
   id: string;
   name: string;
@@ -101,6 +110,7 @@ export interface TrustedSource {
   category: NewsCategory;
   tier: TrustTier;
   language: 'AR/FR' | 'FR' | 'EN' | 'AR';
+  scope?: SourceScope;
   enabled: boolean;
   notes?: string;
 }

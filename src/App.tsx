@@ -12,13 +12,20 @@ import { ArticleStudio } from './components/ArticleStudio';
 import { ArchiveView } from './components/ArchiveView';
 import { SourcesView } from './components/SourcesView';
 import { AdminDashboard } from './components/AdminDashboard';
-import { SEED_ARTICLES, SEED_SOURCES, SEED_STORIES } from './data/seedData';
-import type { GeneratedArticle, StoryItem, TrustedSource } from './types/news';
+import {
+  INTERNATIONAL_SEED_SOURCES,
+  SEED_ARTICLES,
+  SEED_SOURCES,
+  SEED_STORIES,
+} from './data/seedData';
+import type { MenuSectionId, TrendingTopic } from './utils/navigation';
+import type { GeneratedArticle, NewsCategory, StoryItem, TrustedSource } from './types/news';
 
 const STORAGE_KEYS = {
   stories: 'casadesk_stories_v1',
   articles: 'casadesk_articles_v1',
   sources: 'casadesk_sources_v1',
+  intlSourcesMigrated: 'moroccan_compass_intl_sources_v1',
 };
 
 function loadFromStorage<T>(key: string, fallback: T): T {
@@ -32,8 +39,34 @@ function loadFromStorage<T>(key: string, fallback: T): T {
   }
 }
 
+function loadSourcesWithInternational(): TrustedSource[] {
+  const existing = loadFromStorage<TrustedSource[]>(STORAGE_KEYS.sources, SEED_SOURCES);
+  try {
+    const alreadyMerged = window.localStorage.getItem(STORAGE_KEYS.intlSourcesMigrated) === '1';
+    if (!alreadyMerged) {
+      const existingDomains = new Set(existing.map((s) => s.domain.toLowerCase()));
+      const additions = INTERNATIONAL_SEED_SOURCES.filter(
+        (s) => !existingDomains.has(s.domain.toLowerCase())
+      );
+      window.localStorage.setItem(STORAGE_KEYS.intlSourcesMigrated, '1');
+      if (additions.length > 0) {
+        return [...existing, ...additions];
+      }
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return existing;
+}
+
 export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('desk');
+  const [activeSection, setActiveSection] = useState<MenuSectionId>('front-page');
+  const [activeTopicId, setActiveTopicId] = useState<string | null>(null);
+  const [crawlPrefill, setCrawlPrefill] = useState<{
+    query?: string;
+    category?: NewsCategory;
+  }>({});
   const [stories, setStories] = useState<StoryItem[]>(() =>
     loadFromStorage(STORAGE_KEYS.stories, SEED_STORIES)
   );
@@ -41,7 +74,7 @@ export default function App() {
     loadFromStorage(STORAGE_KEYS.articles, SEED_ARTICLES)
   );
   const [sources, setSources] = useState<TrustedSource[]>(() =>
-    loadFromStorage(STORAGE_KEYS.sources, SEED_SOURCES)
+    loadSourcesWithInternational()
   );
 
   const [selectedStoryId, setSelectedStoryId] = useState<string | null>(null);
@@ -76,6 +109,28 @@ export default function App() {
     setSelectedStoryId(null);
     setStudioStoryId(null);
     window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const handleSelectSection = (sectionId: MenuSectionId) => {
+    setActiveSection(sectionId);
+    setActiveTopicId(null);
+    setActiveTab('desk');
+    setSelectedStoryId(null);
+    setStudioStoryId(null);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const handleSelectTopic = (topic: TrendingTopic) => {
+    setActiveTopicId((prev) => (prev === topic.id && activeTab === 'desk' ? null : topic.id));
+    setActiveTab('desk');
+    setSelectedStoryId(null);
+    setStudioStoryId(null);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const handleCrawlWithPrefill = (query: string, category: NewsCategory) => {
+    setCrawlPrefill({ query, category });
+    navigate('crawl');
   };
 
   const handleAddStories = (newStories: StoryItem[], openStoryId?: string) => {
@@ -152,7 +207,11 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-[#FDFCFA] text-[#121212]">
       <TopBar
         activeTab={activeTab}
+        activeSection={activeSection}
+        activeTopicId={activeTopicId}
         onNavigate={navigate}
+        onSelectSection={handleSelectSection}
+        onSelectTopic={handleSelectTopic}
         onPrimaryAction={() => navigate('crawl')}
       />
 
@@ -177,7 +236,12 @@ export default function App() {
             onDeleteStory={handleDeleteStory}
           />
         ) : activeTab === 'crawl' ? (
-          <CrawlView trustedSources={sources} onAddStories={handleAddStories} />
+          <CrawlView
+            trustedSources={sources}
+            onAddStories={handleAddStories}
+            initialQuery={crawlPrefill.query}
+            initialCategory={crawlPrefill.category}
+          />
         ) : activeTab === 'archive' ? (
           <ArchiveView
             articles={articles}
@@ -189,7 +253,7 @@ export default function App() {
             }}
             onDeleteArticle={handleDeleteArticle}
             onToggleStatus={handleToggleArticleStatus}
-            onGoToDesk={() => navigate('desk')}
+            onGoToDesk={() => handleSelectSection('front-page')}
           />
         ) : activeTab === 'sources' ? (
           <SourcesView
@@ -220,11 +284,15 @@ export default function App() {
           <DeskView
             stories={stories}
             articleCount={articles.length}
+            activeSection={activeSection}
+            activeTopicId={activeTopicId}
             onSelectStory={(id) => {
               setSelectedStoryId(id);
               window.scrollTo({ top: 0, behavior: 'auto' });
             }}
             onOpenCrawl={() => navigate('crawl')}
+            onClearSectionFilter={() => handleSelectSection('front-page')}
+            onCrawlTopic={handleCrawlWithPrefill}
           />
         )}
       </main>
