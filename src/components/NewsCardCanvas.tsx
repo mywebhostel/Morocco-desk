@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Download } from 'lucide-react';
-import type { GeneratedArticle } from '../types/news';
+import type { GeneratedArticle, VisualRightsMode } from '../types/news';
 
 interface NewsCardCanvasProps {
   article: GeneratedArticle;
+  visualMode?: VisualRightsMode;
+  onVisualModeChange?: (mode: VisualRightsMode) => void;
 }
 
 type CardTheme = 'paper' | 'lapis';
@@ -31,11 +33,18 @@ function wrapText(
   return lines;
 }
 
-export function NewsCardCanvas({ article }: NewsCardCanvasProps) {
+export function NewsCardCanvas({
+  article,
+  visualMode,
+  onVisualModeChange,
+}: NewsCardCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [theme, setTheme] = useState<CardTheme>('paper');
   const [format, setFormat] = useState<CardFormat>('square');
-  const [brandLabel, setBrandLabel] = useState('Casa Desk');
+  const [brandLabel, setBrandLabel] = useState('البوصلة المغربية');
+  const effectiveVisualMode: VisualRightsMode =
+    visualMode ?? article.visualMode ?? (article.imageUrl ? 'original' : 'graphic');
+  const includePhoto = effectiveVisualMode !== 'graphic' && Boolean(article.imageUrl);
 
   const width = 1080;
   const height = format === 'square' ? 1080 : 1350;
@@ -48,10 +57,11 @@ export function NewsCardCanvas({ article }: NewsCardCanvasProps) {
 
     const drawCard = (img: HTMLImageElement | null) => {
       const isPaper = theme === 'paper';
-      const bg = isPaper ? '#FAF8F4' : '#1D3E6E';
-      const fg = isPaper ? '#1A1918' : '#FAF8F4';
-      const muted = isPaper ? '#524E48' : 'rgba(250, 248, 244, 0.78)';
-      const rule = isPaper ? '#CFC7BA' : 'rgba(250, 248, 244, 0.28)';
+      const bg = isPaper ? '#FDFCFA' : '#163A63';
+      const fg = isPaper ? '#121212' : '#FDFCFA';
+      const muted = isPaper ? '#524E48' : 'rgba(253, 252, 250, 0.8)';
+      const rule = isPaper ? '#121212' : 'rgba(253, 252, 250, 0.38)';
+      const accent = isPaper ? '#A8442C' : '#E8C4B8';
 
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, width, height);
@@ -60,35 +70,60 @@ export function NewsCardCanvas({ article }: NewsCardCanvasProps) {
       const innerW = width - pad * 2;
       let cursorY = pad;
 
-      // Top masthead line
-      ctx.fillStyle = fg;
-      ctx.font = '600 34px "Fraunces", Georgia, serif';
-      ctx.textBaseline = 'top';
-      ctx.fillText(brandLabel.trim() || 'Casa Desk', pad, cursorY);
-
-      ctx.fillStyle = muted;
-      ctx.font = '500 22px "IBM Plex Mono", monospace';
+      // Top masthead line (auto-detects Arabic for right-aligned Amiri broadsheet masthead)
+      const activeBrand = brandLabel.trim() || 'البوصلة المغربية';
+      const isArabicBrand = /[\u0600-\u06FF]/.test(activeBrand);
       const dateStr = article.updatedAt.slice(0, 10);
-      const dateWidth = ctx.measureText(dateStr).width;
-      ctx.fillText(dateStr, width - pad - dateWidth, cursorY + 6);
 
-      cursorY += 56;
+      ctx.textBaseline = 'top';
+      if (isArabicBrand) {
+        ctx.fillStyle = fg;
+        ctx.font = '700 44px "Amiri", "Noto Naskh Arabic", serif';
+        ctx.textAlign = 'right';
+        ctx.direction = 'rtl';
+        ctx.fillText(activeBrand, width - pad, cursorY - 8);
+
+        ctx.direction = 'ltr';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = muted;
+        ctx.font = '500 20px "IBM Plex Mono", monospace';
+        ctx.fillText(dateStr, pad, cursorY + 14);
+      } else {
+        ctx.direction = 'ltr';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = fg;
+        ctx.font = '700 38px "Playfair Display", Georgia, serif';
+        ctx.fillText(activeBrand, pad, cursorY);
+
+        ctx.fillStyle = muted;
+        ctx.font = '500 20px "IBM Plex Mono", monospace';
+        const dateWidth = ctx.measureText(dateStr).width;
+        ctx.fillText(dateStr, width - pad - dateWidth, cursorY + 12);
+      }
+
+      // Classic NYT double masthead rule
+      cursorY += 58;
       ctx.strokeStyle = rule;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(pad, cursorY);
       ctx.lineTo(width - pad, cursorY);
       ctx.stroke();
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad, cursorY + 7);
+      ctx.lineTo(width - pad, cursorY + 7);
+      ctx.stroke();
 
-      cursorY += 36;
+      cursorY += 34;
 
-      // Category kicker (plain editorial text)
-      ctx.fillStyle = isPaper ? '#1D3E6E' : '#F2EEE7';
-      ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText(`${article.category}  ·  Source-verified brief`, pad, cursorY);
+      // Category kicker in Fez terracotta
+      ctx.fillStyle = accent;
+      ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`${article.category.toUpperCase()}  ·  THE MOROCCAN COMPASS`, pad, cursorY);
       cursorY += 46;
 
-      // Optional editorial photo block
+      // Optional editorial photo block (sharp 0px broadsheet corners)
       if (img) {
         const imgH = format === 'square' ? 320 : 480;
         const imgAspect = img.naturalWidth / Math.max(1, img.naturalHeight);
@@ -115,30 +150,59 @@ export function NewsCardCanvas({ article }: NewsCardCanvasProps) {
 
       // Headline
       ctx.fillStyle = fg;
-      const headlineSize = img ? (format === 'square' ? 48 : 56) : 64;
-      ctx.font = `600 ${headlineSize}px "Fraunces", Georgia, serif`;
-      const headlineLines = wrapText(ctx, article.headline, innerW).slice(0, 3);
+      const headlineSize = img ? (format === 'square' ? 48 : 56) : format === 'square' ? 68 : 74;
+      if (!img) {
+        cursorY += 26;
+      }
+      ctx.font = `600 ${headlineSize}px "Newsreader", Georgia, serif`;
+      const headlineLines = wrapText(ctx, article.headline, innerW).slice(0, img ? 3 : 4);
       for (const line of headlineLines) {
         ctx.fillText(line, pad, cursorY);
-        cursorY += headlineSize * 1.16;
+        cursorY += headlineSize * 1.13;
       }
 
-      cursorY += 16;
+      if (!img) {
+        // Subtle Moroccan diamond & rule accent divider
+        cursorY += 24;
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(pad, cursorY);
+        ctx.lineTo(pad + 54, cursorY);
+        ctx.stroke();
+
+        ctx.fillStyle = accent;
+        ctx.save();
+        ctx.translate(pad + 74, cursorY);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillRect(-6, -6, 12, 12);
+        ctx.restore();
+
+        ctx.strokeStyle = accent;
+        ctx.beginPath();
+        ctx.moveTo(pad + 94, cursorY);
+        ctx.lineTo(pad + 148, cursorY);
+        ctx.stroke();
+
+        cursorY += 36;
+      } else {
+        cursorY += 16;
+      }
 
       // Standfirst deck
       ctx.fillStyle = muted;
-      ctx.font = '400 25px "Plus Jakarta Sans", sans-serif';
+      ctx.font = img ? '400 26px "Newsreader", Georgia, serif' : '400 32px "Newsreader", Georgia, serif';
       const maxDeckLines = img ? (format === 'square' ? 2 : 3) : 5;
       const deckLines = wrapText(ctx, article.deck, innerW).slice(0, maxDeckLines);
       for (const line of deckLines) {
         if (cursorY > height - 165) break;
         ctx.fillText(line, pad, cursorY);
-        cursorY += 36;
+        cursorY += img ? 36 : 44;
       }
 
       // Footer rule and verified source attribution
       const footerY = height - pad - 54;
-      ctx.strokeStyle = rule;
+      ctx.strokeStyle = isPaper ? '#E2DDD5' : 'rgba(253, 252, 250, 0.28)';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(pad, footerY);
@@ -150,13 +214,17 @@ export function NewsCardCanvas({ article }: NewsCardCanvasProps) {
         .join(', ');
       ctx.fillStyle = muted;
       ctx.font = '400 20px "IBM Plex Mono", monospace';
-      ctx.fillText(`Sources: ${domains || 'Verified editorial sources'}`, pad, footerY + 20);
+      ctx.fillText(
+        `${includePhoto ? 'Sources' : 'Graphic edition · Sources'}: ${domains || 'Verified editorial sources'}`,
+        pad,
+        footerY + 20
+      );
     };
 
     let cancelled = false;
     const render = () => {
       if (cancelled) return;
-      if (article.imageUrl) {
+      if (includePhoto && article.imageUrl) {
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.onload = () => {
@@ -179,14 +247,14 @@ export function NewsCardCanvas({ article }: NewsCardCanvasProps) {
     return () => {
       cancelled = true;
     };
-  }, [article, theme, format, brandLabel, width, height]);
+  }, [article, theme, format, brandLabel, width, height, includePhoto]);
 
   const handleDownload = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     try {
       const link = document.createElement('a');
-      link.download = `casa-desk-${format}-${Date.now()}.png`;
+      link.download = `moroccan-compass-${format}-${Date.now()}.png`;
       link.href = canvas.toDataURL('image/png');
       link.click();
     } catch {
@@ -228,7 +296,7 @@ export function NewsCardCanvas({ article }: NewsCardCanvasProps) {
               onChange={(e) => setBrandLabel(e.target.value)}
               maxLength={32}
               className="w-full px-3 py-2 text-sm bg-white border border-[#CFC7BA] rounded-md text-[#1A1918]"
-              placeholder="Retro Casa News"
+              placeholder="البوصلة المغربية"
             />
           </div>
 
@@ -278,6 +346,42 @@ export function NewsCardCanvas({ article }: NewsCardCanvasProps) {
                 Portrait 1080×1350
               </button>
             </div>
+          </div>
+
+          <div>
+            <span className="block text-xs font-medium text-[#524E48] mb-1.5">Visual Mode</span>
+            <div className="inline-flex p-1 bg-[#F2EEE7] rounded-md border border-[#E4DED4] gap-1">
+              <button
+                type="button"
+                onClick={() => onVisualModeChange?.('graphic')}
+                className={`px-3 py-1.5 text-xs font-medium rounded-sm transition-colors cursor-pointer whitespace-nowrap ${
+                  !includePhoto ? 'bg-white text-[#1A1918]' : 'text-[#524E48] hover:text-[#1A1918]'
+                }`}
+              >
+                Text-Only Graphic
+              </button>
+              <button
+                type="button"
+                disabled={!article.imageUrl}
+                onClick={() =>
+                  onVisualModeChange?.(
+                    effectiveVisualMode === 'graphic' ? 'original' : effectiveVisualMode
+                  )
+                }
+                className={`px-3 py-1.5 text-xs font-medium rounded-sm transition-colors whitespace-nowrap disabled:opacity-45 disabled:cursor-not-allowed ${
+                  includePhoto
+                    ? 'bg-white text-[#1A1918] cursor-pointer'
+                    : 'text-[#524E48] hover:text-[#1A1918] cursor-pointer'
+                }`}
+              >
+                Include Photo
+              </button>
+            </div>
+            <p className="mt-1.5 text-xs text-[#6B655D]">
+              {!includePhoto
+                ? 'Zero third-party photo risk — broadsheet typography only.'
+                : 'Make sure the attached image is original or properly licensed.'}
+            </p>
           </div>
         </div>
 

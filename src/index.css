@@ -1,21 +1,26 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Fraunces", Georgia, serif;
+  --font-masthead: "Playfair Display", "Newsreader", Georgia, serif;
+  --font-display: "Newsreader", Georgia, serif;
+  --font-arabic-masthead: "Amiri", "Noto Naskh Arabic", "Times New Roman", serif;
+  --font-arabic: "Noto Naskh Arabic", "Amiri", "Times New Roman", serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-paper: #FAF8F4;
-  --color-paper-warm: #F2EEE7;
+  /* NYT-grade crisp newsprint + Moroccan coastal & architectural palette */
+  --color-paper: #FDFCFA;
+  --color-paper-warm: #F5F2EC;
   --color-surface: #FFFFFF;
-  --color-ink: #1A1918;
-  --color-ink-secondary: #524E48;
-  --color-ink-muted: #6B655D;
-  --color-rule: #E4DED4;
-  --color-rule-strong: #CFC7BA;
-  --color-lapis: #1D3E6E;
-  --color-lapis-hover: #152E52;
-  --color-verified: #166534;
+  --color-ink: #121212;
+  --color-ink-secondary: #3A3A3A;
+  --color-ink-muted: #66635E;
+  --color-rule: #E2DDD5;
+  --color-rule-strong: #C9C1B4;
+  --color-lapis: #163A63;
+  --color-lapis-hover: #0F2A49;
+  --color-terracotta: #A8442C;
+  --color-verified: #1E563A;
   --color-review: #92400E;
   --color-disputed: #991B1B;
 }
@@ -30,6 +35,7 @@
 
   body {
     overflow-x: hidden;
+    background-color: var(--color-paper);
   }
 
   h1, h2, .font-serif-display {
@@ -38,8 +44,35 @@
   }
 }
 
+.font-masthead {
+  font-family: var(--font-masthead);
+}
+
+.font-arabic {
+  font-family: var(--font-arabic);
+}
+
+.font-arabic-masthead {
+  font-family: var(--font-arabic-masthead);
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Whisper-subtle Moroccan geometric khatam/diamond hairline frieze under the masthead */
+.zellige-rule {
+  height: 8px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8' viewBox='0 0 24 8'%3E%3Cpath d='M0 4h8l4-3.5L16 4h8' fill='none' stroke='%23A8442C' stroke-opacity='0.34' stroke-width='0.9'/%3E%3Cpath d='M8 4l4 3.5L16 4' fill='none' stroke='%23163A63' stroke-opacity='0.32' stroke-width='0.9'/%3E%3Ccircle cx='12' cy='4' r='0.9' fill='%23A8442C' fill-opacity='0.5'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: center;
+}
+
+/* Double horizontal broadsheet rule signature */
+.nyt-double-rule {
+  border-top: 1px solid #121212;
+  border-bottom: 1px solid #121212;
+  height: 4px;
 }
 
 /* Smooth focus rings for keyboard navigation */

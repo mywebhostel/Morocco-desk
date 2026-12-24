@@ -11,6 +11,7 @@ import { StoryInspector } from './components/StoryInspector';
 import { ArticleStudio } from './components/ArticleStudio';
 import { ArchiveView } from './components/ArchiveView';
 import { SourcesView } from './components/SourcesView';
+import { AdminDashboard } from './components/AdminDashboard';
 import { SEED_ARTICLES, SEED_SOURCES, SEED_STORIES } from './data/seedData';
 import type { GeneratedArticle, StoryItem, TrustedSource } from './types/news';
 
@@ -148,7 +149,7 @@ export default function App() {
     : undefined;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F4] text-[#1A1918]">
+    <div className="min-h-screen flex flex-col bg-[#FDFCFA] text-[#121212]">
       <TopBar
         activeTab={activeTab}
         onNavigate={navigate}
@@ -160,6 +161,7 @@ export default function App() {
           <ArticleStudio
             story={studioStory}
             existingArticle={studioExistingArticle}
+            trustedSources={sources}
             onBack={() => {
               setSelectedStoryId(studioStory.id);
               setStudioStoryId(null);
@@ -200,6 +202,20 @@ export default function App() {
             }
             onDeleteSource={(id) => setSources((prev) => prev.filter((s) => s.id !== id))}
           />
+        ) : activeTab === 'admin' ? (
+          <AdminDashboard
+            stories={stories}
+            articles={articles}
+            sources={sources}
+            onOpenArticle={(article) => {
+              const linkedStory = stories.find((s) => s.id === article.storyId);
+              if (linkedStory) {
+                setStudioStoryId(linkedStory.id);
+                window.scrollTo({ top: 0, behavior: 'auto' });
+              }
+            }}
+            onGoToSources={() => navigate('sources')}
+          />
         ) : (
           <DeskView
             stories={stories}
@@ -213,10 +229,24 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-[#E4DED4] mt-16">
-        <div className="max-w-[1280px] mx-auto px-5 md:px-8 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[#6B655D]">
-          <span>Casa Desk · Editorial verification workflow for Moroccan creators</span>
-          <span>Every draft requires cross-source verification and human review</span>
+      <footer className="mt-16 bg-[#FDFCFA]">
+        <div className="max-w-[1280px] mx-auto px-5 md:px-8">
+          <div className="nyt-double-rule" aria-hidden="true" />
+          <div className="py-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div className="flex flex-wrap items-baseline gap-3">
+              <span dir="rtl" lang="ar" className="font-arabic-masthead text-2xl font-bold text-[#121212] leading-none">
+                البوصلة المغربية
+              </span>
+              <span className="text-[11px] uppercase tracking-[0.09em] text-[#A8442C] font-medium">
+                The Moroccan Compass · La Boussole Marocaine
+              </span>
+            </div>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 text-xs text-[#66635E]">
+              <span>Editorial verification workflow for Moroccan creators</span>
+              <span className="hidden sm:inline text-[#C9C1B4]" aria-hidden="true">·</span>
+              <span>Clean-room source attribution</span>
+            </div>
+          </div>
         </div>
       </footer>
     </div>

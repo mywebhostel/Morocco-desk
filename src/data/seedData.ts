@@ -266,10 +266,57 @@ export const SEED_ARTICLES: GeneratedArticle[] = [
       { url: 'https://mapnews.ma/', title: 'MAP News', domain: 'mapnews.ma' },
       { url: 'https://lematin.ma/', title: 'Le Matin', domain: 'lematin.ma' },
     ],
-    status: 'draft',
+    status: 'published',
     updatedAt: '2026-12-24T04:30:00Z',
     imageUrl: '/src/assets/images/casa_skyline_newsroom_1798117503016.jpg',
     category: 'Casablanca & Heritage',
+    visualMode: 'graphic',
+    copyrightChecklist: {
+      originalWording: true,
+      multiSourceVerified: true,
+      rightsSafeVisual: true,
+      shortQuotesAndLinks: true,
+    },
+    sourceSnapshots: [
+      {
+        title: 'Casablanca coastal urban corridor and heritage landmarks draw new public investment',
+        summary: 'City modernization updates link historic downtown Art Deco corridors with upgraded coastal mobility infrastructure ahead of major international events.',
+        publisher: 'Médias24',
+      },
+    ],
+  },
+  {
+    id: 'art-seed-2',
+    storyId: 'seed-tech-ai',
+    language: 'french',
+    headline: 'E-commerce au Maroc : pourquoi les pages passent à l’éditorial vérifié en Darija et français',
+    deck: 'Face aux règles de monétisation des plateformes, les créateurs marocains structurent des contenus originaux plus durables.',
+    body: `De plus en plus de petits marchands et créateurs basés à Casablanca et Rabat s'éloignent du copier-coller automatisé. L'objectif est simple : protéger la portée organique et rester éligible aux programmes de revenus sur Facebook.\n\nEn combinant un résumé vérifié et une vraie perspective locale en Darija ou en français, une page spécialisée construit une confiance durable — et attire aussi de meilleurs partenaires locaux.`,
+    facebookPost: `Créateurs et e-commerçants au Maroc : le copier-coller automatique ne marche plus.\n\nLes pages qui durent misent sur des résumés vérifiés, une vraie voix locale (Darija / français) et des visuels propres.\n\nVous préférez lire l'actu tech en Darija ou en français ?\n\nSources : L'Économiste, Médias24.`,
+    reelScript: `[0-5s Hook] Pourquoi les pages qui copient-collent de l'actu perdent leur portée au Maroc ?\n\n[5-25s Context] Explication simple des règles d'originalité.\n\n[25-50s Verified Facts] Les créateurs passent à des fiches factuelles vérifiées avec leur propre angle en Darija ou français.\n\n[50-60s Question] Tu préfères quel format sur البوصلة المغربية ?`,
+    disclosureNote: 'Synthèse rédigée à partir des faits vérifiés cités ci-dessous.',
+    sources: [
+      { url: 'https://leconomiste.com/', title: "L'Économiste", domain: 'leconomiste.com' },
+      { url: 'https://medias24.com/', title: 'Médias24', domain: 'medias24.com' },
+    ],
+    status: 'draft',
+    updatedAt: '2026-12-23T18:10:00Z',
+    imageUrl: '/src/assets/images/morocco_tech_studio_1798117503777.jpg',
+    category: 'Tech & AI',
+    visualMode: 'original',
+    copyrightChecklist: {
+      originalWording: true,
+      multiSourceVerified: true,
+      rightsSafeVisual: false,
+      shortQuotesAndLinks: false,
+    },
+    sourceSnapshots: [
+      {
+        title: 'How Moroccan creators and small e-commerce shops are adopting AI content workflows',
+        summary: 'Solo merchants across Casablanca and Rabat are replacing unedited copy-paste posts with structured bilingual workflows in French and Darija.',
+        publisher: "L'Économiste",
+      },
+    ],
   },
 ];
 

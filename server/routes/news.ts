@@ -340,8 +340,15 @@ newsRouter.post('/generate', async (req, res) => {
       return;
     }
 
+    const rawFactSheet = Array.isArray(req.body?.bareFactSheet)
+      ? req.body.bareFactSheet
+          .filter((item: unknown): item is string => typeof item === 'string' && item.trim().length > 4)
+          .map((item: string) => item.trim().slice(0, 300))
+          .slice(0, 8)
+      : [];
+
     const confirmedClaims = story.verification.claims.filter((c) => c.status === 'confirmed');
-    if (confirmedClaims.length === 0 && !story.reviewerApprovedOverride) {
+    if (confirmedClaims.length === 0 && rawFactSheet.length === 0 && !story.reviewerApprovedOverride) {
       res.status(422).json({
         error: 'No confirmed claims found. Cannot draft an article without corroborated facts.',
       });
@@ -355,9 +362,12 @@ newsRouter.post('/generate', async (req, res) => {
           ? 'Write in crisp, natural journalistic French suited for Moroccan Facebook readers (Retro Casa / Casablanca community). Clear, trustworthy editorial tone without clickbait.'
           : 'Write in crisp, modern journalistic English suited for a Moroccan lifestyle and news audience. Clear, trustworthy editorial tone without clickbait.';
 
-    const verifiedFactsText = confirmedClaims
-      .map((c, idx) => `${idx + 1}. ${c.statement} (Evidence: ${c.explanation})`)
-      .join('\n');
+    const verifiedFactsText =
+      rawFactSheet.length > 0
+        ? rawFactSheet.map((fact: string, idx: number) => `${idx + 1}. ${fact}`).join('\n')
+        : confirmedClaims
+            .map((c, idx) => `${idx + 1}. ${c.statement}`)
+            .join('\n');
 
     const citationsText = story.verification.citations
       .slice(0, 6)
@@ -369,19 +379,19 @@ newsRouter.post('/generate', async (req, res) => {
     const interaction = await withRetry(() =>
       ai.interactions.create({
         model: DEFAULT_MODEL,
-        input: `Draft a complete publishing package strictly grounded in the verified facts below. Rewrite cleanly in your own original wording; do NOT introduce unverified numbers, dates, quotes, or claims.
+        input: `Clean-room drafting task. Use ONLY the bare facts below to write a 100% original publishing package with a fresh headline, structure, and Moroccan reader angle.
+NEVER reuse phrases of 6 or more consecutive words from source headlines. Do NOT invent unverified numbers, dates, or quotes.
 
-Original headline: ${story.title}
 Editorial category: ${story.category}
-Verified claims:
-${verifiedFactsText || story.summary}
+Bare Fact Sheet:
+${verifiedFactsText}
 
-Sources:
+Sources to credit:
 ${citationsText}
 
 ${langInstruction}`,
         system_instruction:
-          'You are the senior editor for a verified Moroccan digital publication (Casa Desk). Every factual claim in your output must come strictly from the verified claims supplied. Add a short transparent note referencing source verification and AI-assisted drafting.',
+          'You are the senior editor for a verified Moroccan digital publication (البوصلة المغربية — The Moroccan Compass). Every factual claim in your output must come strictly from the verified claims supplied. Add a short transparent note referencing source verification and AI-assisted drafting.',
         response_format: {
           type: 'text',
           mime_type: 'application/json',
@@ -434,6 +444,20 @@ ${langInstruction}`,
         updatedAt: new Date().toISOString(),
         imageUrl: story.imageUrl,
         category: story.category,
+        visualMode: 'graphic',
+        copyrightChecklist: {
+          originalWording: false,
+          multiSourceVerified: story.verification.uniqueSourceCount >= 2,
+          rightsSafeVisual: true,
+          shortQuotesAndLinks: story.verification.citations.length > 0,
+        },
+        sourceSnapshots: [
+          {
+            title: story.title,
+            summary: story.summary,
+            publisher: story.publisher,
+          },
+        ],
       },
     });
   } catch (error) {

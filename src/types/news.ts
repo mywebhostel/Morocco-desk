@@ -13,6 +13,15 @@ export type NewsCategory =
 
 export type TrustTier = 'primary' | 'regional' | 'community';
 
+export type VisualRightsMode = 'graphic' | 'original' | 'licensed' | 'unverified';
+
+export interface CopyrightChecklistState {
+  originalWording: boolean;
+  multiSourceVerified: boolean;
+  rightsSafeVisual: boolean;
+  shortQuotesAndLinks: boolean;
+}
+
 export interface SourceLink {
   url: string;
   title: string;
@@ -39,6 +48,12 @@ export interface VerificationReport {
   citations: SourceLink[];
 }
 
+export interface SourceSnapshot {
+  title: string;
+  summary: string;
+  publisher?: string;
+}
+
 export interface GeneratedArticle {
   id: string;
   storyId: string;
@@ -54,6 +69,10 @@ export interface GeneratedArticle {
   updatedAt: string;
   imageUrl?: string;
   category: NewsCategory;
+  visualMode?: VisualRightsMode;
+  licenseNote?: string;
+  copyrightChecklist?: CopyrightChecklistState;
+  sourceSnapshots?: SourceSnapshot[];
 }
 
 export interface StoryItem {
@@ -70,6 +89,7 @@ export interface StoryItem {
   sourceUrl: string;
   discoveredSources: SourceLink[];
   verification?: VerificationReport;
+  bareFactSheet?: string[];
   reviewerApprovedOverride?: boolean;
   isLead?: boolean;
 }

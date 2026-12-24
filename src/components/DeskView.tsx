@@ -3,7 +3,7 @@ import { ArrowRight, Search } from 'lucide-react';
 import { EditorialImage } from './EditorialImage';
 import { StoryStageLabel } from './VerificationBadge';
 import { formatVerificationRatio } from '../utils/verification';
-import type { StoryItem, StoryStage } from '../types/news';
+import type { StoryItem } from '../types/news';
 
 interface DeskViewProps {
   stories: StoryItem[];
@@ -71,114 +71,199 @@ export function DeskView({
     return filteredStories.filter((s) => s.id !== leadStory.id);
   }, [filteredStories, leadStory, filter, searchQuery]);
 
+  const deskBriefs = useMemo(() => {
+    if (!leadStory) return [];
+    return stories.filter((s) => s.id !== leadStory.id).slice(0, 3);
+  }, [stories, leadStory]);
+
   return (
-    <div className="max-w-[1280px] mx-auto px-5 md:px-8 py-8 md:py-10 space-y-10">
-      {/* Editorial Hero Lead Split */}
+    <div className="max-w-[1280px] mx-auto px-5 md:px-8 py-7 md:py-9 space-y-11">
+      {/* NYT-Inspired Asymmetric Broadsheet Front Page */}
       {leadStory && (
-        <section aria-label="Lead story" className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          <div className="lg:col-span-7 flex flex-col justify-between">
+        <section
+          aria-label="Lead story"
+          className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-0 items-stretch border-b border-[#121212] pb-9"
+        >
+          {/* Left Column: Commanding Lead Headline & Deck */}
+          <div className="lg:col-span-4 lg:pr-7 flex flex-col justify-between">
             <div className="space-y-4">
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[#524E48]">
-                <span className="font-medium text-[#1D3E6E]">{leadStory.category}</span>
-                <span aria-hidden="true">·</span>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] uppercase tracking-[0.09em]">
+                <span className="font-semibold text-[#A8442C]">{leadStory.category}</span>
+                <span className="text-[#C9C1B4]" aria-hidden="true">·</span>
                 <StoryStageLabel stage={leadStory.stage} />
-                <span aria-hidden="true">·</span>
-                <span className="font-mono tabular-nums">{leadStory.publishedAt}</span>
               </div>
 
-              <h1 className="font-serif-display text-3xl sm:text-4xl lg:text-[42px] font-medium leading-[1.12] tracking-[-0.015em] text-[#1A1918] max-w-2xl">
-                {leadStory.title}
-              </h1>
+              <button
+                type="button"
+                onClick={() => onSelectStory(leadStory.id)}
+                className="text-left group cursor-pointer"
+              >
+                <h1 className="font-serif-display text-[32px] sm:text-[38px] lg:text-[40px] font-semibold leading-[1.09] tracking-[-0.018em] text-[#121212] group-hover:text-[#163A63] transition-colors">
+                  {leadStory.title}
+                </h1>
+              </button>
 
-              <p className="text-[15px] leading-[1.65] text-[#524E48] max-w-xl">
+              <p className="font-serif-display text-[17px] leading-[1.52] text-[#3A3A3A]">
                 {leadStory.summary}
               </p>
+
+              <div className="text-[11px] text-[#66635E] font-mono tabular-nums pt-1 space-y-0.5">
+                <p>{leadStory.publisher} · {leadStory.publishedAt}</p>
+                <p>{formatVerificationRatio(leadStory.verification)}</p>
+              </div>
             </div>
 
-            <div className="mt-6 pt-5 border-t border-[#E4DED4] flex flex-wrap items-center justify-between gap-4">
-              <div className="text-xs text-[#524E48] font-mono tabular-nums">
-                {leadStory.publisher} · {formatVerificationRatio(leadStory.verification)}
-              </div>
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => onSelectStory(leadStory.id)}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[#1D3E6E] hover:bg-[#152E52] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[38px]"
-                >
-                  Inspect &amp; Draft
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
+            <div className="mt-6 pt-4 border-t border-[#E2DDD5] flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => onSelectStory(leadStory.id)}
+                className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-[#163A63] hover:text-[#A8442C] transition-colors cursor-pointer"
+              >
+                Inspect &amp; Verify Lead
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+              <span className="font-arabic text-xs text-[#66635E]" aria-hidden="true">
+                الصفحة الأولى
+              </span>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onSelectStory(leadStory.id)}
-            className="lg:col-span-5 text-left group cursor-pointer focus-visible:outline-2"
-            aria-label={`Open lead story: ${leadStory.title}`}
-          >
-            <div className="w-full h-full min-h-[240px] lg:min-h-[320px] overflow-hidden border border-[#E4DED4] bg-[#F2EEE7]">
-              <EditorialImage
-                src={leadStory.imageUrl}
-                alt={leadStory.imageCaption || leadStory.title}
-                category={leadStory.category}
-                className="w-full h-full transition-transform duration-300 group-hover:scale-[1.02]"
-              />
+          {/* Center Column: Dominant Broadsheet Photograph + Caption */}
+          <div className="lg:col-span-5 lg:px-7 lg:border-l lg:border-[#E2DDD5] flex flex-col">
+            <button
+              type="button"
+              onClick={() => onSelectStory(leadStory.id)}
+              className="text-left group cursor-pointer flex-1 flex flex-col"
+              aria-label={`Open lead story: ${leadStory.title}`}
+            >
+              <div className="w-full aspect-[4/3] lg:aspect-auto lg:flex-1 lg:min-h-[340px] overflow-hidden bg-[#F5F2EC]">
+                <EditorialImage
+                  src={leadStory.imageUrl}
+                  alt={leadStory.imageCaption || leadStory.title}
+                  category={leadStory.category}
+                  className="w-full h-full transition-transform duration-500 group-hover:scale-[1.015]"
+                />
+              </div>
+              <p className="mt-2.5 text-[11px] leading-snug text-[#66635E]">
+                {leadStory.imageCaption || `Field image accompanying ${leadStory.category} dispatch.`}{' '}
+                <span className="uppercase tracking-[0.04em] text-[#857F76]">
+                  {leadStory.publisher}
+                </span>
+              </p>
+            </button>
+          </div>
+
+          {/* Right Rail: Classic NYT Daily Briefing & Desk Metrics */}
+          <aside className="lg:col-span-3 lg:pl-7 lg:border-l lg:border-[#E2DDD5] flex flex-col justify-between gap-6">
+            <div>
+              <h2 className="text-[11px] font-sans font-bold uppercase tracking-[0.12em] text-[#121212] pb-2.5 border-b border-[#121212] mb-4">
+                At the Desk
+              </h2>
+
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-4 pb-5 border-b border-[#E2DDD5]">
+                <div>
+                  <dt className="text-[11px] text-[#66635E]">Awaiting Verify</dt>
+                  <dd className="font-serif-display text-2xl font-semibold text-[#121212] tabular-nums leading-tight mt-0.5">
+                    {counts.crawled}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[11px] text-[#66635E]">Verified</dt>
+                  <dd className="font-serif-display text-2xl font-semibold text-[#1E563A] tabular-nums leading-tight mt-0.5">
+                    {counts.verified}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[11px] text-[#66635E]">Flagged</dt>
+                  <dd className="font-serif-display text-2xl font-semibold text-[#991B1B] tabular-nums leading-tight mt-0.5">
+                    {counts.flagged}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[11px] text-[#66635E]">Articles</dt>
+                  <dd className="font-serif-display text-2xl font-semibold text-[#163A63] tabular-nums leading-tight mt-0.5">
+                    {articleCount}
+                  </dd>
+                </div>
+              </dl>
+
+              {deskBriefs.length > 0 && (
+                <div className="pt-4">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#A8442C] mb-2">
+                    In the Queue
+                  </p>
+                  <ul className="divide-y divide-[#E2DDD5]">
+                    {deskBriefs.map((brief) => (
+                      <li key={brief.id} className="py-3 first:pt-1">
+                        <button
+                          type="button"
+                          onClick={() => onSelectStory(brief.id)}
+                          className="text-left group cursor-pointer w-full space-y-1"
+                        >
+                          <div className="flex items-center gap-2 text-[11px] text-[#66635E]">
+                            <span className="truncate">{brief.publisher}</span>
+                            <span aria-hidden="true">·</span>
+                            <StoryStageLabel stage={brief.stage} />
+                          </div>
+                          <p className="font-serif-display text-[15px] font-medium leading-[1.28] text-[#121212] group-hover:text-[#163A63] transition-colors line-clamp-2">
+                            {brief.title}
+                          </p>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
-          </button>
+
+            <button
+              type="button"
+              onClick={onOpenCrawl}
+              className="w-full py-2.5 px-4 text-xs font-semibold tracking-[0.03em] border border-[#121212] text-[#121212] hover:bg-[#121212] hover:text-white transition-colors cursor-pointer"
+            >
+              Crawl Fresh Dispatches
+            </button>
+          </aside>
         </section>
       )}
 
-      {/* Full-width Pipeline Summary Strip below Hero */}
-      <section
-        aria-label="Editorial pipeline summary"
-        className="grid grid-cols-2 md:grid-cols-4 border-y border-[#E4DED4] divide-y md:divide-y-0 md:divide-x divide-[#E4DED4]"
-      >
-        <div className="py-4 pr-4 md:px-6 md:first:pl-0">
-          <div className="text-xs text-[#6B655D] mb-1">Awaiting Verification</div>
-          <div className="font-mono text-2xl font-medium text-[#1A1918] tabular-nums">{counts.crawled}</div>
-        </div>
-        <div className="py-4 pl-4 md:px-6">
-          <div className="text-xs text-[#6B655D] mb-1">Verified &amp; Cleared</div>
-          <div className="font-mono text-2xl font-medium text-[#166534] tabular-nums">{counts.verified}</div>
-        </div>
-        <div className="py-4 pr-4 md:px-6">
-          <div className="text-xs text-[#6B655D] mb-1">Flagged / Disputed</div>
-          <div className="font-mono text-2xl font-medium text-[#991B1B] tabular-nums">{counts.flagged}</div>
-        </div>
-        <div className="py-4 pl-4 md:px-6 md:last:pr-0">
-          <div className="text-xs text-[#6B655D] mb-1">Saved Articles</div>
-          <div className="font-mono text-2xl font-medium text-[#1D3E6E] tabular-nums">{articleCount}</div>
-        </div>
-      </section>
-
-      {/* Story Queue Section */}
+      {/* Below-the-Fold Broadsheet Dispatches Grid */}
       <section aria-label="Story verification queue" className="space-y-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-1 p-1 bg-[#F2EEE7] rounded-md border border-[#E4DED4] overflow-x-auto max-w-full">
-            {FILTER_TABS.map((tab) => {
-              const isActive = filter === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setFilter(tab.id)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[34px] ${
-                    isActive
-                      ? 'bg-white text-[#1A1918]'
-                      : 'text-[#524E48] hover:text-[#1A1918]'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E2DDD5] pb-3">
+          <div className="space-y-2.5">
+            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#A8442C]">
+              Moroccan &amp; Global Dispatches
+            </p>
+            <div className="flex items-center gap-6 overflow-x-auto max-w-full">
+              {FILTER_TABS.map((tab) => {
+                const isActive = filter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setFilter(tab.id)}
+                    className={`relative pb-1 text-[13px] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                      isActive
+                        ? 'text-[#121212] font-semibold'
+                        : 'text-[#66635E] hover:text-[#121212]'
+                    }`}
+                  >
+                    {tab.label}
+                    {isActive && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute left-0 right-0 -bottom-[13px] h-[2px] bg-[#121212]"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="relative w-full md:w-72">
+          <div className="relative w-full md:w-64">
             <Search
-              className="w-4 h-4 text-[#6B655D] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-3.5 h-3.5 text-[#66635E] absolute left-0 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <label htmlFor="desk-search" className="sr-only">
@@ -190,71 +275,71 @@ export function DeskView({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search headlines, sources..."
-              className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-[#CFC7BA] rounded-md text-[#1A1918] placeholder:text-[#6B655D]"
+              className="w-full pl-6 pr-2 py-1.5 text-sm bg-transparent border-b border-[#C9C1B4] focus:border-[#121212] focus:outline-none text-[#121212] placeholder:text-[#66635E]"
             />
           </div>
         </div>
 
         {secondaryStories.length === 0 ? (
-          <div className="border border-[#E4DED4] bg-white p-10 text-center space-y-3">
-            <h2 className="font-serif-display text-xl text-[#1A1918]">
+          <div className="border border-[#E2DDD5] bg-white p-10 text-center space-y-3">
+            <h2 className="font-serif-display text-xl text-[#121212]">
               No stories match this filter
             </h2>
-            <p className="text-sm text-[#524E48] max-w-md mx-auto">
+            <p className="text-sm text-[#3A3A3A] max-w-md mx-auto">
               Clear your search filter or run a live web crawl to bring in fresh verified news stories.
             </p>
             <div className="pt-2">
               <button
                 type="button"
                 onClick={filter === 'all' && !searchQuery ? onOpenCrawl : () => { setFilter('all'); setSearchQuery(''); }}
-                className="inline-flex items-center justify-center px-4 py-2 text-xs font-medium text-white bg-[#1D3E6E] hover:bg-[#152E52] rounded-md transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center px-4 py-2 text-xs font-semibold text-white bg-[#163A63] hover:bg-[#0F2A49] rounded-sm transition-colors cursor-pointer"
               >
                 {filter === 'all' && !searchQuery ? 'Crawl Fresh Stories' : 'Reset Filters'}
               </button>
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10">
             {secondaryStories.map((story) => (
               <article
                 key={story.id}
-                className="flex flex-col bg-white border border-[#E4DED4] transition-colors hover:border-[#CFC7BA]"
+                className="flex flex-col pb-6 border-b border-[#E2DDD5]"
               >
                 <button
                   type="button"
                   onClick={() => onSelectStory(story.id)}
-                  className="text-left flex flex-col flex-1 cursor-pointer focus-visible:outline-2"
+                  className="text-left flex flex-col flex-1 group cursor-pointer"
                 >
-                  <div className="aspect-[4/3] w-full overflow-hidden border-b border-[#E4DED4] bg-[#F2EEE7]">
+                  <div className="aspect-[3/2] w-full overflow-hidden bg-[#F5F2EC] mb-4">
                     <EditorialImage
                       src={story.imageUrl}
                       alt={story.imageCaption || story.title}
                       category={story.category}
-                      className="w-full h-full"
+                      className="w-full h-full transition-transform duration-500 group-hover:scale-[1.02]"
                     />
                   </div>
 
-                  <div className="p-5 flex flex-col flex-1">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#6B655D] mb-2.5">
-                      <span>{story.category}</span>
-                      <span aria-hidden="true">·</span>
-                      <StoryStageLabel stage={story.stage} />
-                    </div>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] uppercase tracking-[0.07em] mb-2">
+                    <span className="font-semibold text-[#A8442C]">{story.category}</span>
+                    <span className="text-[#C9C1B4]" aria-hidden="true">·</span>
+                    <StoryStageLabel stage={story.stage} />
+                  </div>
 
-                    <h2 className="font-serif-display text-lg font-medium leading-[1.3] text-[#1A1918] mb-2">
-                      {story.title}
-                    </h2>
+                  <h2 className="font-serif-display text-[21px] font-semibold leading-[1.22] tracking-[-0.01em] text-[#121212] group-hover:text-[#163A63] transition-colors mb-2">
+                    {story.title}
+                  </h2>
 
-                    <p className="text-sm leading-relaxed text-[#524E48] line-clamp-3 mb-4">
-                      {story.summary}
-                    </p>
+                  <p className="text-[14px] leading-[1.58] text-[#3A3A3A] line-clamp-3 mb-4">
+                    {story.summary}
+                  </p>
 
-                    <div className="mt-auto pt-3 border-t border-[#E4DED4] flex items-center justify-between gap-2 text-xs text-[#6B655D]">
-                      <span className="truncate font-medium text-[#524E48]">{story.publisher}</span>
-                      <span className="font-mono tabular-nums whitespace-nowrap shrink-0">
-                        {story.publishedAt}
-                      </span>
-                    </div>
+                  <div className="mt-auto pt-2 flex items-center justify-between gap-2 text-[11px] text-[#66635E]">
+                    <span className="truncate font-semibold uppercase tracking-[0.04em] text-[#3A3A3A]">
+                      {story.publisher}
+                    </span>
+                    <span className="font-mono tabular-nums whitespace-nowrap shrink-0">
+                      {story.publishedAt}
+                    </span>
                   </div>
                 </button>
               </article>
