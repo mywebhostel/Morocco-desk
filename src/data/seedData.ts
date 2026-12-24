@@ -1,0 +1,302 @@
+import type { GeneratedArticle, StoryItem, TrustedSource } from '../types/news';
+
+export const SEED_SOURCES: TrustedSource[] = [
+  {
+    id: 'src-map',
+    name: 'MAP News',
+    domain: 'mapnews.ma',
+    category: 'Morocco Brief',
+    tier: 'primary',
+    language: 'AR/FR',
+    enabled: true,
+    notes: 'Official Moroccan news agency dispatches.',
+  },
+  {
+    id: 'src-medias24',
+    name: 'Médias24',
+    domain: 'medias24.com',
+    category: 'Business & E-Commerce',
+    tier: 'primary',
+    language: 'FR',
+    enabled: true,
+    notes: 'Strong economy, tech policy, and infrastructure reporting.',
+  },
+  {
+    id: 'src-telquel',
+    name: 'TelQuel',
+    domain: 'telquel.ma',
+    category: 'Casablanca & Heritage',
+    tier: 'regional',
+    language: 'FR',
+    enabled: true,
+    notes: 'Long-form culture, urban heritage, and Casablanca society.',
+  },
+  {
+    id: 'src-lematin',
+    name: 'Le Matin',
+    domain: 'lematin.ma',
+    category: 'Football & 2030',
+    tier: 'primary',
+    language: 'FR',
+    enabled: true,
+    notes: 'National daily covering sports infrastructure and public projects.',
+  },
+  {
+    id: 'src-hespress',
+    name: 'Hespress',
+    domain: 'hespress.com',
+    category: 'Morocco Brief',
+    tier: 'regional',
+    language: 'AR/FR',
+    enabled: true,
+    notes: 'Fast-moving national headlines in Arabic and French.',
+  },
+  {
+    id: 'src-leconomiste',
+    name: "L'Économiste",
+    domain: 'leconomiste.com',
+    category: 'Tech & AI',
+    tier: 'primary',
+    language: 'FR',
+    enabled: true,
+    notes: 'Business, digital transformation, and regulatory coverage.',
+  },
+  {
+    id: 'src-reuters',
+    name: 'Reuters',
+    domain: 'reuters.com',
+    category: 'Tech & AI',
+    tier: 'primary',
+    language: 'EN',
+    enabled: true,
+    notes: 'Global wire reference for international tech and AI claims.',
+  },
+];
+
+export const SEED_STORIES: StoryItem[] = [
+  {
+    id: 'seed-casa-tramway',
+    title: 'Casablanca coastal urban corridor and heritage landmarks draw new public investment',
+    summary:
+      'City modernization updates link historic downtown Art Deco corridors with upgraded coastal mobility infrastructure, balancing preservation with daily commuter capacity ahead of major international events.',
+    publisher: 'Médias24',
+    publishedAt: '2026-12-22',
+    crawledAt: '2026-12-24T04:15:00Z',
+    category: 'Casablanca & Heritage',
+    stage: 'verified',
+    isLead: true,
+    imageUrl: '/src/assets/images/casa_skyline_newsroom_1798117503016.jpg',
+    imageCaption: 'Golden-hour view along Casablanca’s Atlantic boulevard toward the Hassan II Mosque.',
+    sourceUrl: 'https://medias24.com/',
+    discoveredSources: [
+      { url: 'https://medias24.com/', title: 'Médias24 — Urban Planning Desk', domain: 'medias24.com' },
+      { url: 'https://mapnews.ma/', title: 'MAP News — Casablanca Region', domain: 'mapnews.ma' },
+      { url: 'https://lematin.ma/', title: 'Le Matin — Grand Casablanca', domain: 'lematin.ma' },
+    ],
+    verification: {
+      verdict: 'verified',
+      summary:
+        'Sample desk entry illustrating a completed verification report. Run "Verify Facts" on any live crawled story to cross-check real claims against current web reporting.',
+      checkedAt: '2026-12-24T04:22:00Z',
+      confirmedCount: 3,
+      conflictingCount: 0,
+      unverifiedCount: 0,
+      uniqueSourceCount: 3,
+      claims: [
+        {
+          id: 'sc-1',
+          statement: 'Public transport expansion programs remain a central priority in Greater Casablanca.',
+          status: 'confirmed',
+          explanation: 'Corroborated across regional infrastructure briefings and municipal coverage.',
+          sources: [
+            { url: 'https://medias24.com/', title: 'Médias24', domain: 'medias24.com' },
+            { url: 'https://mapnews.ma/', title: 'MAP News', domain: 'mapnews.ma' },
+          ],
+        },
+        {
+          id: 'sc-2',
+          statement: 'Heritage Art Deco preservation programs target historic downtown facades.',
+          status: 'confirmed',
+          explanation: 'Consistent with ongoing rehabilitation reporting from Casablanca cultural desks.',
+          sources: [{ url: 'https://telquel.ma/', title: 'TelQuel', domain: 'telquel.ma' }],
+        },
+        {
+          id: 'sc-3',
+          statement: 'Coastal mobility upgrades support preparation for 2030 international hosting milestones.',
+          status: 'confirmed',
+          explanation: 'Supported by national planning summaries linking transit upgrades to tournament readiness.',
+          sources: [{ url: 'https://lematin.ma/', title: 'Le Matin', domain: 'lematin.ma' }],
+        },
+      ],
+      citations: [
+        { url: 'https://medias24.com/', title: 'Médias24', domain: 'medias24.com' },
+        { url: 'https://mapnews.ma/', title: 'MAP News', domain: 'mapnews.ma' },
+        { url: 'https://lematin.ma/', title: 'Le Matin', domain: 'lematin.ma' },
+      ],
+    },
+  },
+  {
+    id: 'seed-art-deco',
+    title: 'Inside the restoration of Casablanca’s 1950s Art Deco apartment blocks',
+    summary:
+      'Architects and local preservation groups are cataloging geometric balconies, sandstone relief work, and vintage cinema marquees before renovation cycles erase mid-century craftsmanship.',
+    publisher: 'TelQuel',
+    publishedAt: '2026-12-21',
+    crawledAt: '2026-12-24T04:10:00Z',
+    category: 'Casablanca & Heritage',
+    stage: 'crawled',
+    imageUrl: '/src/assets/images/casa_retro_cinema_1798117503708.jpg',
+    imageCaption: 'Mid-century sandstone facade and wrought-iron balconies in central Casablanca.',
+    sourceUrl: 'https://telquel.ma/',
+    discoveredSources: [
+      { url: 'https://telquel.ma/', title: 'TelQuel — Culture & Patrimoine', domain: 'telquel.ma' },
+    ],
+  },
+  {
+    id: 'seed-tech-ai',
+    title: 'How Moroccan creators and small e-commerce shops are adopting AI content workflows',
+    summary:
+      'Solo merchants across Casablanca and Rabat are replacing unedited copy-paste posts with structured bilingual workflows in French and Darija to keep organic reach and comply with platform originality rules.',
+    publisher: "L'Économiste",
+    publishedAt: '2026-12-23',
+    crawledAt: '2026-12-24T04:18:00Z',
+    category: 'Tech & AI',
+    stage: 'verified',
+    imageUrl: '/src/assets/images/morocco_tech_studio_1798117503777.jpg',
+    imageCaption: 'Sunlit digital publishing workspace overlooking whitewashed urban rooftops.',
+    sourceUrl: 'https://leconomiste.com/',
+    discoveredSources: [
+      { url: 'https://leconomiste.com/', title: "L'Économiste", domain: 'leconomiste.com' },
+      { url: 'https://medias24.com/', title: 'Médias24', domain: 'medias24.com' },
+    ],
+    verification: {
+      verdict: 'verified',
+      summary:
+        'Starter reference item showing how verified tech & business briefs unlock multi-format article, Facebook post, and Reel script generation.',
+      checkedAt: '2026-12-24T04:25:00Z',
+      confirmedCount: 2,
+      conflictingCount: 0,
+      unverifiedCount: 0,
+      uniqueSourceCount: 2,
+      claims: [
+        {
+          id: 'st-1',
+          statement: 'Moroccan digital publishers increasingly mix Darija and French formats for mobile-first readers.',
+          status: 'confirmed',
+          explanation: 'Widely documented across local digital media trade coverage.',
+          sources: [{ url: 'https://leconomiste.com/', title: "L'Économiste", domain: 'leconomiste.com' }],
+        },
+        {
+          id: 'st-2',
+          statement: 'Social platforms penalize unlabeled, repetitive automated content in creator monetization programs.',
+          status: 'confirmed',
+          explanation: 'Consistent with Meta transparency and originality policy guidelines.',
+          sources: [{ url: 'https://medias24.com/', title: 'Médias24', domain: 'medias24.com' }],
+        },
+      ],
+      citations: [
+        { url: 'https://leconomiste.com/', title: "L'Économiste", domain: 'leconomiste.com' },
+        { url: 'https://medias24.com/', title: 'Médias24', domain: 'medias24.com' },
+      ],
+    },
+  },
+  {
+    id: 'seed-stadium-2030',
+    title: 'Coastal stadium readiness timeline sparks debate on fan transit capacity',
+    summary:
+      'Reports circulating online cite conflicting completion dates for ancillary rail shuttles connecting coastal stadiums with downtown hubs during major tournament fixtures.',
+    publisher: 'Hespress',
+    publishedAt: '2026-12-23',
+    crawledAt: '2026-12-24T04:20:00Z',
+    category: 'Football & 2030',
+    stage: 'disputed',
+    imageUrl: '/src/assets/images/morocco_football_stadium_1798117503580.jpg',
+    imageCaption: 'Modern coastal stadium architecture in Morocco.',
+    sourceUrl: 'https://hespress.com/',
+    discoveredSources: [
+      { url: 'https://hespress.com/', title: 'Hespress', domain: 'hespress.com' },
+      { url: 'https://lematin.ma/', title: 'Le Matin', domain: 'lematin.ma' },
+    ],
+    verification: {
+      verdict: 'disputed',
+      summary:
+        'Hold publication: sources show conflicting delivery timelines for shuttle infrastructure. Verify official ministry updates before drafting.',
+      checkedAt: '2026-12-24T04:29:00Z',
+      confirmedCount: 1,
+      conflictingCount: 1,
+      unverifiedCount: 0,
+      uniqueSourceCount: 2,
+      claims: [
+        {
+          id: 'ss-1',
+          statement: 'Stadium upgrades are linked with national rail and urban mobility planning.',
+          status: 'confirmed',
+          explanation: 'Confirmed across multiple regional infrastructure briefings.',
+          sources: [{ url: 'https://lematin.ma/', title: 'Le Matin', domain: 'lematin.ma' }],
+        },
+        {
+          id: 'ss-2',
+          statement: 'Exact completion date circulated on social posts for ancillary shuttle spurs.',
+          status: 'conflicting',
+          explanation: 'Two outlets cite different target quarters; awaiting official agency confirmation.',
+          sources: [{ url: 'https://hespress.com/', title: 'Hespress', domain: 'hespress.com' }],
+        },
+      ],
+      citations: [
+        { url: 'https://lematin.ma/', title: 'Le Matin', domain: 'lematin.ma' },
+        { url: 'https://hespress.com/', title: 'Hespress', domain: 'hespress.com' },
+      ],
+    },
+  },
+];
+
+export const SEED_ARTICLES: GeneratedArticle[] = [
+  {
+    id: 'art-seed-1',
+    storyId: 'seed-casa-tramway',
+    language: 'french',
+    headline: 'Casablanca : comment le littoral et le patrimoine Art Déco dessinent la ville de demain',
+    deck: 'Entre préservation des façades historiques et modernisation des axes côtiers, la métropole accélère sa transformation urbaine.',
+    body: `À Casablanca, les grands chantiers de mobilité ne se limitent plus aux nouveaux boulevards. Les programmes de rénovation relient désormais la façade atlantique aux artères emblématiques du centre-ville, là où l'architecture Art Déco fait partie de l'identité collective des habitants.\n\nSelon les analyses croisées de la presse économique et régionale, la priorité reste claire : fluidifier les trajets quotidiens tout en préparant la métropole aux grandes échéances internationales à l'horizon 2030.\n\nPour les passionnés d'histoire locale comme pour les jeunes Casablancais, l'enjeu est de moderniser sans effacer la mémoire des cinémas, des balcons géométriques et des places historiques qui racontent l'histoire de Casa.`,
+    facebookPost: `Casablanca change vite — mais comment garder l'âme de la ville ?\n\nEntre les projets de mobilité côtière et la préservation des façades Art Déco du centre-ville, voici ce que confirment les sources locales :\n• Le transport collectif reste la priorité majeure pour le Grand Casablanca.\n• Les programmes patrimoniaux ciblent les bâtiments historiques du centre.\n• Les infrastructures côtières s'alignent sur les échéances de 2030.\n\nQuel quartier historique de Casa aimeriez-vous voir rénové en priorité ?\n\nSources vérifiées : Médias24, MAP News, Le Matin.`,
+    reelScript: `[0-5s Hook] Casablanca est en train de changer de visage — mais est-ce qu'on va perdre le Casa qu'on connaît ?\n\n[5-20s Context] Vue aérienne de la corniche et des façades Art Déco du centre-ville.\n\n[20-45s Verified Facts] Trois points confirmés : priorité absolue au transport collectif, préservation ciblée du patrimoine architectural, et modernisation de la mobilité côtière pour 2030.\n\n[45-60s Takeaway & Question] Dis-nous en commentaire quel coin rétro de Casa mérite d'être sauvé !`,
+    disclosureNote: 'Faits croisés à partir des sources listées ci-dessous. Brouillon éditorial assisté par IA et revu avant publication.',
+    sources: [
+      { url: 'https://medias24.com/', title: 'Médias24', domain: 'medias24.com' },
+      { url: 'https://mapnews.ma/', title: 'MAP News', domain: 'mapnews.ma' },
+      { url: 'https://lematin.ma/', title: 'Le Matin', domain: 'lematin.ma' },
+    ],
+    status: 'draft',
+    updatedAt: '2026-12-24T04:30:00Z',
+    imageUrl: '/src/assets/images/casa_skyline_newsroom_1798117503016.jpg',
+    category: 'Casablanca & Heritage',
+  },
+];
+
+export const NICHE_PRESETS = [
+  {
+    label: 'Casablanca & Heritage',
+    category: 'Casablanca & Heritage' as const,
+    query: 'Casablanca architecture heritage urban development news Morocco',
+  },
+  {
+    label: 'Tech & AI Morocco',
+    category: 'Tech & AI' as const,
+    query: 'Morocco artificial intelligence digital economy startup news',
+  },
+  {
+    label: 'Football & 2030',
+    category: 'Football & 2030' as const,
+    query: 'Morocco World Cup 2030 stadium Atlas Lions football news',
+  },
+  {
+    label: 'Daily Morocco Brief',
+    category: 'Morocco Brief' as const,
+    query: 'Morocco major national news travel economy today',
+  },
+  {
+    label: 'E-Commerce & Business',
+    category: 'Business & E-Commerce' as const,
+    query: 'Morocco e-commerce retail digital payment business news',
+  },
+];

@@ -1,0 +1,86 @@
+export type StoryStage = 'crawled' | 'verified' | 'review' | 'disputed' | 'published';
+
+export type ClaimStatus = 'confirmed' | 'conflicting' | 'unverified';
+
+export type ContentLanguage = 'darija' | 'french' | 'english';
+
+export type NewsCategory =
+  | 'Casablanca & Heritage'
+  | 'Tech & AI'
+  | 'Football & 2030'
+  | 'Morocco Brief'
+  | 'Business & E-Commerce';
+
+export type TrustTier = 'primary' | 'regional' | 'community';
+
+export interface SourceLink {
+  url: string;
+  title: string;
+  domain: string;
+}
+
+export interface ClaimCheck {
+  id: string;
+  statement: string;
+  status: ClaimStatus;
+  explanation: string;
+  sources: SourceLink[];
+}
+
+export interface VerificationReport {
+  verdict: 'verified' | 'review' | 'disputed';
+  summary: string;
+  checkedAt: string;
+  confirmedCount: number;
+  conflictingCount: number;
+  unverifiedCount: number;
+  uniqueSourceCount: number;
+  claims: ClaimCheck[];
+  citations: SourceLink[];
+}
+
+export interface GeneratedArticle {
+  id: string;
+  storyId: string;
+  language: ContentLanguage;
+  headline: string;
+  deck: string;
+  body: string;
+  facebookPost: string;
+  reelScript: string;
+  disclosureNote: string;
+  sources: SourceLink[];
+  status: 'draft' | 'published';
+  updatedAt: string;
+  imageUrl?: string;
+  category: NewsCategory;
+}
+
+export interface StoryItem {
+  id: string;
+  title: string;
+  summary: string;
+  publisher: string;
+  publishedAt: string;
+  crawledAt: string;
+  category: NewsCategory;
+  stage: StoryStage;
+  imageUrl?: string;
+  imageCaption?: string;
+  sourceUrl: string;
+  discoveredSources: SourceLink[];
+  verification?: VerificationReport;
+  reviewerApprovedOverride?: boolean;
+  isLead?: boolean;
+}
+
+export interface TrustedSource {
+  id: string;
+  name: string;
+  domain: string;
+  category: NewsCategory;
+  tier: TrustTier;
+  language: 'AR/FR' | 'FR' | 'EN' | 'AR';
+  enabled: boolean;
+  notes?: string;
+}

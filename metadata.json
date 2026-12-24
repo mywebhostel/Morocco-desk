@@ -1,0 +1,6 @@
+{
+  "name": "Casa Desk",
+  "description": "Crawl real news from the web, verify claims across independent sources, and generate publish-ready articles and social scripts for Moroccan audiences.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
